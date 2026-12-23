@@ -1,0 +1,8 @@
+node_modules/
+.next/
+*.log
+
+hidden_files/
+.env*
+__pycache__/
+.env*

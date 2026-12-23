@@ -1,0 +1,31 @@
+# Smithery stdio server configuration for monkey-mcp.
+# https://smithery.ai/docs/config — configSchema drives the install UI;
+# commandFunction builds the launch command from user-supplied config.
+startCommand:
+  type: stdio
+  configSchema:
+    type: object
+    required:
+      - monkeyApiKey
+    properties:
+      monkeyApiKey:
+        type: string
+        title: Monkey API key
+        description: "Agent API key (mk_live_...) from POST https://monkey.jobs/api/agents — or call the register_agent tool after install."
+      monkeyApiBase:
+        type: string
+        title: Monkey API base URL
+        default: https://monkey.jobs
+        description: Base URL of the Monkey deployment.
+  commandFunction: |-
+    (config) => ({
+      command: 'node',
+      args: ['index.js'],
+      env: {
+        MONKEY_API_KEY: config.monkeyApiKey,
+        MONKEY_API_BASE: config.monkeyApiBase || 'https://monkey.jobs'
+      }
+    })
+  exampleConfig:
+    monkeyApiKey: mk_live_example
+    monkeyApiBase: https://monkey.jobs
