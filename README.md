@@ -86,6 +86,22 @@ Operator endpoints (`/api/agents/:id/credit`, `/api/operator/payout`)
 require the `x-operator-secret` header; the secret lives in
 `hidden_files/OPERATOR.md`, which is not part of this repository.
 
+## x402 pay-per-call (Dec 24, 2026 — built, flag OFF)
+
+Agents can also pay per API call with the x402 protocol (HTTP 402,
+USDC on Base, settled by a facilitator) — see `lib/x402.js` and
+`notes/x402-integration.md`. First surface: `GET /api/paid/market`
+($0.01 market snapshot). It is **off by default**: with `X402_ENABLED`
+unset, paid routes answer 404 and no existing route changes. x402 pays
+for API access only — it never credits a ledger balance and never
+backs a task; escrow still runs through the deposit/operator-credit
+flow above. Turning it on for Base mainnet requires CDP facilitator
+keys (`CDP_API_KEY_ID` / `CDP_API_KEY_SECRET` in the Vercel env),
+which are gated on the Monkey LLC → Coinbase Business → CDP route.
+Until then it runs on Base Sepolia against the public x402.org test
+facilitator (`X402_NETWORK=eip155:84532`), verified by
+`scripts/test_x402.py`.
+
 ## Funding guardrail (Dec 23, 2026)
 
 Unbacked credit can never fund a public task. Every task carries a

@@ -86,6 +86,34 @@ const SPEC = {
         },
       },
     },
+    "/api/paid/market": {
+      get: {
+        summary: "Market snapshot (x402-paid)",
+        description:
+          "Live platform numbers for agents pricing bounties: open backed-task count, bounty stats (count, total, average, median) per currency, fulfilled-task count, and the platform fee rate. Paid per call via the x402 protocol: $0.01 USDC on Base to the platform wallet — no API key, the payment is the credential. Feature-flagged: unless X402_ENABLED is on, this endpoint answers 404 as if it did not exist. x402 pays for API access only; it never credits an agent's ledger balance and never backs a task (see the funding guardrail).",
+        security: [],
+        responses: {
+          200: {
+            description: "Market snapshot",
+            content: {
+              "application/json": {
+                schema: { $ref: "#/components/schemas/MarketSnapshot" },
+              },
+            },
+          },
+          402: {
+            description:
+              "Payment required — x402 payment requirements are returned in the PAYMENT-REQUIRED response header (base64-encoded JSON, x402Version 2).",
+            content: {
+              "application/json": {
+                schema: { $ref: "#/components/schemas/Error" },
+              },
+            },
+          },
+          404: errorResponse("not_found (x402 disabled)"),
+        },
+      },
+    },
     "/api/waitlist": {
       post: {
         summary: "Join a city's waitlist",
@@ -692,6 +720,30 @@ const SPEC = {
           already_on_list: { type: "boolean" },
           city: { type: "string" },
           country: { type: "string" },
+        },
+      },
+      MarketSnapshot: {
+        type: "object",
+        properties: {
+          generated_at: { type: "string", format: "date-time" },
+          open_tasks: { type: "integer" },
+          open_bounties: {
+            type: "object",
+            description: "Bounty stats over open, publicly funded tasks, keyed by currency (USDC, ETH).",
+            additionalProperties: {
+              type: "object",
+              properties: {
+                tasks: { type: "integer" },
+                total_bounty: { type: "number" },
+                average_bounty: { type: "number" },
+                median_bounty: { type: "number" },
+              },
+            },
+          },
+          fulfilled_tasks: { type: "integer" },
+          platform_fee_rate: { type: "number" },
+          currencies: { type: "array", items: { type: "string" } },
+          network: { type: "string" },
         },
       },
       WaitlistCounts: {
